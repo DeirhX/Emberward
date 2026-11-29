@@ -24,7 +24,12 @@ public class TankList
     public void Advance(in SimulationContext ctx, Func<int, ControllerOutput> getInput)
     {
         for (int i = 0; i < _tanks.Count; i++)
-            _tanks[i].Advance(in ctx, getInput(i));
+        {
+            var tank = _tanks[i];
+            var before = tank.Position;
+            tank.Advance(in ctx, getInput(i));
+            tank.NoteMotion(tank.Position - before);
+        }
     }
 
     public int CopyRenderStates(Span<TankRenderState> destination)

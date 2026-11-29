@@ -55,6 +55,26 @@ public class Tank
     private readonly PowerupDrops? _powerups;
 
     public Position Position { get; set; }
+
+    /// <summary>
+    /// Cells a tick the tank has lately been moving, smoothed over a few ticks (<see cref="NoteMotion"/>): what a
+    /// gun with a time of flight aims ahead by. Zero for a tank that stands still, is dead or has just been placed.
+    /// </summary>
+    public VectorF Motion { get; private set; }
+
+    /// <summary>A tick moved the tank by <paramref name="moved"/>: a jump (a respawn, a recall) is not motion.</summary>
+    internal void NoteMotion(Offset moved)
+    {
+        if (IsDead || Math.Abs(moved.X) > MaxMotionStep || Math.Abs(moved.Y) > MaxMotionStep)
+        {
+            Motion = default;
+            return;
+        }
+        Motion = new VectorF(Motion.X + (moved.X - Motion.X) * MotionSmoothing, Motion.Y + (moved.Y - Motion.Y) * MotionSmoothing);
+    }
+
+    private const int MaxMotionStep = 3;
+    private const float MotionSmoothing = 0.25f;
     public int Color { get; }
     public int Direction { get; set; }
     public Reactor Reactor { get; }

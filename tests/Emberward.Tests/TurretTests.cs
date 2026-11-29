@@ -126,6 +126,17 @@ public class TurretTests
     }
 
     [Fact]
+    public void Lead_AimsWhereAShotMeetsATargetThatKeepsMoving()
+    {
+        // 20 cells away, crossing at 1 a tick, against a shot of 2 a tick: |(20, t)| = 2t gives t = 20 / sqrt(3).
+        float flight = TurretAction.Lead(20f, 0f, new VectorF(0f, 1f), 2f);
+        Assert.Equal(20f / MathF.Sqrt(3f), flight, precision: 3);
+        // One standing still is aimed at where it is; one the shot cannot catch is not led.
+        Assert.Equal(0f, TurretAction.Lead(20f, 0f, default, 2f));
+        Assert.Equal(0f, TurretAction.Lead(20f, 0f, new VectorF(3f, 0f), 2f));
+    }
+
+    [Fact]
     public void ATurret_ShootsAnEnemyInRangeAndSight()
     {
         var (s, turret, enemy) = Duel();
