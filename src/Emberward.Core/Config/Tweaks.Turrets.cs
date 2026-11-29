@@ -25,6 +25,9 @@ public static partial class Tweaks
         // about six seconds to kill one that stays in its range.
         public const int Damage = 80;
         public const int BarrelLength = 4;
+        // Cells a tick: slower than a tank's shell (Weapon.CannonBulletSpeed, 3) and the gatling's round, so a tank in the
+        // open can see it coming and sidestep; the turret aims where the tank is, not ahead of it.
+        public const float BulletSpeed = 2f;
 
         // Each shot spends this much charge from its capacitor, and the charge becomes heat in the ground beside it.
         public const double ShotCharge = 150.0;
@@ -73,10 +76,11 @@ public static partial class Tweaks
         // Its round: one kills a creature, as any shot does. Against a tank (1000 health) or a machine it is a
         // nuisance: 4 damage a round is 32 a second, a fifth of a turret's 160.
         public const int Damage = 4;
-        // Cells a tick (a tank's shell flies Weapon.CannonBulletSpeed, 3; a creature runs Emberites.OpenSpeed, 1.5),
+        // Cells a tick, the fastest shot in the game (a tank's shell flies Weapon.CannonBulletSpeed, 3, a turret's bullet 2;
+        // a creature runs Emberites.OpenSpeed, 1.5),
         // and the gatling aims ahead of a running creature by the round's flight time. A round that hits nothing is
         // spent RoundSpareCells past the gatling's range.
-        public const float RoundSpeed = 4f;
+        public const float RoundSpeed = 8f;
         public const int RoundSpareCells = 6;
         // A round passes through this many cells of soil before one stops it, so a creature burrowing just inside a
         // tunnel wall is not safe from it. Rock, ore, concrete and base walls stop it at once.

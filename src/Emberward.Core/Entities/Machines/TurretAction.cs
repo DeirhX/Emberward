@@ -146,7 +146,7 @@ public static class TurretAction
     {
         Position muzzle = Aim(turret, target.X - turret.Position.X, target.Y - turret.Position.Y, out DirectionF direction);
         muzzle = projectiles.MuzzleOf(terrain, turret.Position, muzzle, turret.OwnerColor);
-        projectiles.Add(Projectile.CreateBullet(muzzle, direction.ToVector(Tweaks.Weapon.CannonBulletSpeed),
+        projectiles.Add(Projectile.CreateBullet(muzzle, direction.ToVector(Tweaks.Turret.BulletSpeed),
             turret.OwnerColor, stats.Damage));
     }
 

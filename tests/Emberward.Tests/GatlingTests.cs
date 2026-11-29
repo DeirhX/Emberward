@@ -341,7 +341,8 @@ public class GatlingTests
             for (int dx = -45; dx <= 45; dx++)
                 s.World.Terrain.SetPixel(from + new Offset(dx, dy), TerrainPixel.Dirt);
         // Diagonally, four samples of 0.7075 cells a tick: the last of one tick and the first of the next share a cell.
-        float step = Tweaks.Gatling.RoundSpeed / 1.4142135f;
+        // Its own speed (4 cells a tick, as the round once flew), so the sampling this checks does not move with tuning.
+        float step = 4f / 1.4142135f;
         var round = Projectile.CreateRound(from, new VectorF(step, s.DirY * step), s.Tank.Color, Tweaks.Gatling.Damage,
             life: 20, pierce: 40);
         s.World.Projectiles.Add(round);
