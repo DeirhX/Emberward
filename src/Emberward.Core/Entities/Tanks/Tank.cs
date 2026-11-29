@@ -621,6 +621,7 @@ public class Tank
         Reactor.Add(new ReactorState(0, Reactor.HealthCapacity));
         Shield?.Clear(this);
         Position = Base.SpawnPosition;
+        Motion = default;
         _thermals.ResetForSpawn(ledger);
         _lifecycle.OnSpawned();
     }
@@ -646,6 +647,7 @@ public class Tank
     {
         hash = Fnv1a.Mix(hash, _upgradeHeld);
         hash = Fnv1a.Mix(hash, _unloadCredit);
+        hash = Fnv1a.Mix(Fnv1a.Mix(hash, Motion.X), Motion.Y);
         hash = Fnv1a.Mix(hash, _thermals.IsOffNetwork);
         hash = Fnv1a.Mix(hash, _thermals.OffNetworkFloor);
         hash = Fnv1a.Mix(hash, _thermals.FireDamageCredit);
