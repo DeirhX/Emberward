@@ -4,6 +4,7 @@ using Emberward.Core.Collision;
 using Emberward.Core.Config;
 using Emberward.Core.Terrain;
 using Emberward.Core.Types;
+using Emberward.Core.Entities.Machines;
 using Emberward.Core.Entities.Tanks;
 
 /// <summary>
@@ -85,7 +86,7 @@ internal sealed class BotGunner
             ? Math.Max(profile.ShootChanceLosPermille, RetreatShootChancePermille)
             : profile.ShootChanceLosPermille;
         bool shoot = _rng.Next(1000) < chance;
-        var aim = AimTowards(self, enemy.Position);
+        var aim = AimTowards(self, enemy.Position, enemy.Motion);
         if (shoot)
             aim = Rotate(aim, (_rng.NextDouble() * 2.0 - 1.0) * AimSpreadRadians);
         return (shoot, aim);
@@ -133,7 +134,19 @@ internal sealed class BotGunner
         return new DirectionF(dx / len, dy / len);
     }
 
-    private static DirectionF AimTowards(Position from, Position to) => AimTowardsOffset(to - from);
+    /// <summary>
+    /// Where to point to hit the enemy: at the place the shell, flying its time of flight, meets it if it goes on
+    /// moving as it has lately (<see cref="TurretAction.Lead"/>), not at the place it is.
+    /// </summary>
+    private static DirectionF AimTowards(Position from, Position to, VectorF motion)
+    {
+        float dx = to.X - from.X, dy = to.Y - from.Y;
+        float flight = TurretAction.Lead(dx, dy, motion, Tweaks.Weapon.CannonBulletSpeed);
+        float length = MathF.Sqrt((dx + motion.X * flight) * (dx + motion.X * flight) + (dy + motion.Y * flight) * (dy + motion.Y * flight));
+        return length < 0.001f
+            ? default
+            : new DirectionF((dx + motion.X * flight) / length, (dy + motion.Y * flight) / length);
+    }
 
     private static DirectionF Rotate(DirectionF d, double radians)
     {

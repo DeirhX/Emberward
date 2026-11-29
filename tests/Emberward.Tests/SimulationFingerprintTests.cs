@@ -25,8 +25,8 @@ public class SimulationFingerprintTests
     private const ulong ExpectedPlayerDrivesAndShoots = 0x550C789946C0D419UL;
     private const ulong ExpectedRelayHarvesterNetwork = 0x4E3008A7C22C2325UL;
     private const ulong ExpectedEnemyMachinesShotToPieces = 0x9AD33135699B9C28UL;
-    private const ulong ExpectedBotVsBot = 0x490C6E36EA726EF5UL;
-    private const ulong ExpectedShieldedBotVsBot = 0xE717F20768777923UL;
+    private const ulong ExpectedBotVsBot = 0xBF8A9A7E5FE5A22FUL;
+    private const ulong ExpectedShieldedBotVsBot = 0xC6A65EF55319F5DFUL;
     private const ulong ExpectedTankBanksAtCore = 0x969707C1821E53C6UL;
 
     /// <summary>

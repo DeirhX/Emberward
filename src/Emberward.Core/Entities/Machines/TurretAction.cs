@@ -75,6 +75,7 @@ public static class TurretAction
         else if (TargetOf(turret, stats.Range, tanks, terrain) is Tank target)
         {
             at = (PositionF)target.Position;
+            motion = target.Motion;
             targetColor = target.Color;
         }
         else
@@ -86,7 +87,7 @@ public static class TurretAction
         if (gatling)
             FireRound(turret, at, motion, stats, projectiles, terrain);
         else
-            Fire(turret, at, stats, projectiles, terrain);
+            Fire(turret, at, motion, stats, projectiles, terrain);
         energy.Spend(turret, stats.ShotCharge, terrain);
         ctx.Events?.Record(new StepEvent(StepEventKind.TurretFired, turret.Position, turret.OwnerColor, turret.Type,
             Count: targetColor));
@@ -141,12 +142,16 @@ public static class TurretAction
         // SampleAverageHeat is normalised (temperature / 255).
         heat.SampleAverageHeat(at, Tweaks.Turret.HeatSenseRadius) * 255f;
 
-    /// <summary>A bullet from the barrel toward the tank at <paramref name="target"/>; the turret turns to face it.</summary>
-    private static void Fire(Machine turret, PositionF target, TurretStats stats, ProjectileList projectiles, ITerrainPixelReadOnly terrain)
+    /// <summary>
+    /// A bullet from the barrel to where the tank at <paramref name="target"/>, moving <paramref name="motion"/> cells a
+    /// tick, will be when the bullet gets there; the turret turns to face that point.
+    /// </summary>
+    private static void Fire(Machine turret, PositionF target, VectorF motion, TurretStats stats, ProjectileList projectiles,
+        ITerrainPixelReadOnly terrain)
     {
-        Position muzzle = Aim(turret, target.X - turret.Position.X, target.Y - turret.Position.Y, out DirectionF direction);
+        Position muzzle = Aim(turret, target, motion, Tweaks.Turret.BulletSpeed, out DirectionF direction);
         muzzle = projectiles.MuzzleOf(terrain, turret.Position, muzzle, turret.OwnerColor);
-        projectiles.Add(Projectile.CreateBullet(muzzle, direction.ToVector(Tweaks.Weapon.CannonBulletSpeed),
+        projectiles.Add(Projectile.CreateBullet(muzzle, direction.ToVector(Tweaks.Turret.BulletSpeed),
             turret.OwnerColor, stats.Damage));
     }
 
@@ -159,19 +164,27 @@ public static class TurretAction
         ITerrainPixelReadOnly terrain)
     {
         float speed = Tweaks.Gatling.RoundSpeed;
-        // The round first moves on the next tick, when shots fly before creatures run, and it starts at the barrel's
-        // tip (halfway to a target nearer than the barrel is long, as Aim places it): against a round flying from the
-        // gatling's centre from now on, the creature is that many ticks behind.
-        float ahead = target.X - gatling.Position.X, up = target.Y - gatling.Position.Y;
-        float reach = MathF.Min(Tweaks.Turret.BarrelLength, MathF.Sqrt(ahead * ahead + up * up) / 2f);
-        float behind = 1f + reach / speed;
-        float dx = target.X - motion.X * behind - gatling.Position.X, dy = target.Y - motion.Y * behind - gatling.Position.Y;
-        float flight = Lead(dx, dy, motion, speed);
-        Position muzzle = Aim(gatling, dx + motion.X * flight, dy + motion.Y * flight, out DirectionF direction);
+        Position muzzle = Aim(gatling, target, motion, speed, out DirectionF direction);
         muzzle = projectiles.MuzzleOf(terrain, gatling.Position, muzzle, gatling.OwnerColor);
         int life = (int)MathF.Ceiling((stats.Range + Tweaks.Gatling.RoundSpareCells) / speed);
         projectiles.Add(Projectile.CreateRound(muzzle, direction.ToVector(speed), gatling.OwnerColor, stats.Damage, life,
             stats.SoilPierce));
+    }
+
+    /// <summary>
+    /// Turns <paramref name="gun"/> to face where a shot flying <paramref name="speed"/> cells a tick meets the target
+    /// and returns its muzzle. The shot first moves on the next tick, when shots fly before targets move, and it starts
+    /// at the barrel's tip (halfway to a target nearer than the barrel is long, as <see cref="Aim(Machine, float, float, out DirectionF)"/>
+    /// places it): against a shot flying from the gun's centre from now on, the target is that many ticks behind.
+    /// </summary>
+    private static Position Aim(Machine gun, PositionF target, VectorF motion, float speed, out DirectionF direction)
+    {
+        float ahead = target.X - gun.Position.X, up = target.Y - gun.Position.Y;
+        float reach = MathF.Min(Tweaks.Turret.BarrelLength, MathF.Sqrt(ahead * ahead + up * up) / 2f);
+        float behind = 1f + reach / speed;
+        float dx = target.X - motion.X * behind - gun.Position.X, dy = target.Y - motion.Y * behind - gun.Position.Y;
+        float flight = Lead(dx, dy, motion, speed);
+        return Aim(gun, dx + motion.X * flight, dy + motion.Y * flight, out direction);
     }
 
     /// <summary>
